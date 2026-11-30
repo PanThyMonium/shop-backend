@@ -1,0 +1,14 @@
+# Системні та тимчасові файли
+.DS_Store
+Thumbs.db
+*.log
+
+# Редактори та IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Локальні конфіги / секрети (якщо виноситимеш окремо)
+.env
+.env.*
+!.env.example

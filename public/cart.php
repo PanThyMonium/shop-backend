@@ -11,6 +11,24 @@ use Shop\Repository\ProductRepository;
 use Shop\Service\CartService;
 use Shop\Service\CheckoutService;
 
+function resolveSafeReturnUrl(string $raw): ?string
+{
+    $trimmed = trim($raw);
+    if ($trimmed === '') {
+        return null;
+    }
+
+    if (!str_starts_with($trimmed, '/') || str_starts_with($trimmed, '//')) {
+        return null;
+    }
+
+    if (preg_match('/[\r\n]/', $trimmed) === 1) {
+        return null;
+    }
+
+    return $trimmed;
+}
+
 $pdo = getDbConnection();
 $productRepo = new ProductRepository($pdo);
 $orderRepo = new OrderRepository($pdo);
@@ -32,6 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'add') {
             $productId = (int) ($_POST['product_id'] ?? 0);
             $qty = (int) ($_POST['qty'] ?? 1);
+            $safeReturnTo = resolveSafeReturnUrl((string) ($_POST['return_to'] ?? ''));
 
             $result = $cartService->addItem($_SESSION['cart'], $productId, $qty);
             $_SESSION['cart'] = $result['cart'];
@@ -39,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($result['notice'] !== null) {
                 $notice = $result['notice'];
             } else {
-                header('Location: /cart.php');
+                header('Location: ' . ($safeReturnTo ?? '/cart.php'));
                 exit;
             }
         } elseif ($action === 'remove') {

@@ -14,11 +14,21 @@ $pdo = getDbConnection();
 $blockRepo = new SiteBlockRepository($pdo);
 $productRepo = new ProductRepository($pdo);
 
-$hero = $blockRepo->findByKey('home_hero') ?? [
+$hero =$blockRepo->findByKey('home_hero') ?? [
     'title' => 'Головна',
     'body' => '',
 ];
-$products = $productRepo->allOrderedById();
+$products =$productRepo->allOrderedById();
+
+$requestUri = (string) ($_SERVER['REQUEST_URI'] ?? '/index.php');
+$parsedPath = parse_url($requestUri, PHP_URL_PATH);
+$parsedQuery = parse_url($requestUri, PHP_URL_QUERY);
+$returnTo = is_string($parsedPath) && $parsedPath !== '' ?$parsedPath : '/index.php';
+if (is_string($parsedQuery) &&$parsedQuery !== '') {
+    $returnTo .= '?' .$parsedQuery;
+}
+if (!str_starts_with($returnTo, '/') || str_starts_with($returnTo, '//')) {$returnTo = '/index.php';
+}
 
 $pageTitle = 'Головна';
 require_once __DIR__ . '/../templates/header.php';
@@ -36,11 +46,11 @@ require_once __DIR__ . '/../templates/header.php';
             <p>Товарів поки немає.</p>
         <?php else: ?>
             <div class="products-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:16px;">
-                <?php foreach ($products as $product): ?>
+                <?php foreach ($products as$product): ?>
                     <?php
-                    $pid = (int) $product['id'];
-                    $price = new Money((int) $product['price_cents']);
-                    $stock = (int) $product['stock'];
+                    $pid = (int)$product['id'];
+                    $price = new Money((int)$product['price_cents']);
+                    $stock = (int)$product['stock'];
                     ?>
                     <article style="border:1px solid #cbd5e1; border-radius:8px; padding:14px;">
                         <h3>
@@ -56,6 +66,7 @@ require_once __DIR__ . '/../templates/header.php';
                                 <input type="hidden" name="action" value="add">
                                 <input type="hidden" name="product_id" value="<?= $pid ?>">
                                 <input type="hidden" name="qty" value="1">
+                                <input type="hidden" name="return_to" value="<?= htmlspecialchars($returnTo, ENT_QUOTES, 'UTF-8') ?>">
                                 <button type="submit">Додати в кошик</button>
                             </form>
                         <?php else: ?>

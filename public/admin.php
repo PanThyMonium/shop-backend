@@ -104,8 +104,9 @@ if ($isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST') {
             if (in_array($blockKey, $allowedKeys, true)) {
                 $title = trim((string) ($_POST['title'] ?? ''));
                 $body = trim((string) ($_POST['body'] ?? ''));
+                $meta = is_array($_POST['meta'] ?? null) ? $_POST['meta'] : [];
 
-                $blockRepo->upsert($blockKey, $title, $body);
+                $blockRepo->upsert($blockKey, $title, $body, $meta);
                 header('Location: ' . $redirectUrl('pages', $returnPage, ['block_saved' => 1]));
                 exit;
             }
@@ -190,8 +191,9 @@ $orders = ($isAdmin && $activeTab === 'orders') ? $orderRepo->allWithSummary() :
 
 $currentPageMeta = $pageConfig[$activePage];
 $currentBlock = ($isAdmin && $activeTab === 'pages')
-    ? ($blockRepo->findByKey($currentPageMeta['block_key']) ?? ['title' => '', 'body' => ''])
-    : ['title' => '', 'body' => ''];
+    ? ($blockRepo->findByKey($currentPageMeta['block_key']) ?? ['title' => '', 'body' => '', 'meta' => []])
+    : ['title' => '', 'body' => '', 'meta' => []];
+$currentMeta = is_array($currentBlock['meta'] ?? null) ? $currentBlock['meta'] : [];
 
 header('Content-Type: text/html; charset=utf-8');
 ?>
@@ -458,6 +460,24 @@ header('Content-Type: text/html; charset=utf-8');
                     placeholder="Текст секції"
                     style="width:100%; box-sizing:border-box; padding:8px;"
                 ><?= htmlspecialchars((string) $currentBlock['body'], ENT_QUOTES, 'UTF-8') ?></textarea>
+
+                <?php if ($activePage === 'about'): ?>
+                    <div style="margin-top:12px;">
+                        <input
+                            type="text"
+                            name="meta[subtitle]"
+                            value="<?= htmlspecialchars((string) ($currentMeta['subtitle'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                            placeholder="Підзаголовок (Про нас)"
+                            style="width:100%; box-sizing:border-box; padding:8px; margin-bottom:10px;"
+                        >
+                        <textarea
+                            name="meta[mission]"
+                            rows="3"
+                            placeholder="Місія / переваги"
+                            style="width:100%; box-sizing:border-box; padding:8px;"
+                        ><?= htmlspecialchars((string) ($currentMeta['mission'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
+                    </div>
+                <?php endif; ?>
             </form>
         </div>
     <?php endif; ?>

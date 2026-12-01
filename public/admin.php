@@ -124,9 +124,10 @@ if ($isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($action === 'add_product') {
+            $priceMoney = Money::fromUahInput($_POST['price_uah'] ?? 0);
             $catalogService->addProduct(
                 (string) ($_POST['title'] ?? ''),
-                (int) ($_POST['price_cents'] ?? 0),
+                $priceMoney->cents,
                 (int) ($_POST['stock'] ?? 0),
                 (int) ($_POST['category_id'] ?? 0)
             );
@@ -286,7 +287,7 @@ header('Content-Type: text/html; charset=utf-8');
                         </option>
                     <?php endforeach; ?>
                 </select>
-                <input type="number" name="price_cents" placeholder="Ціна в коп." required>
+                <input type="text" name="price_uah" placeholder="Ціна в грн (напр. 150 або 150.50)" required>
                 <input type="number" name="stock" placeholder="Залишок" value="1" required>
                 <button type="submit">Додати</button>
             </form>
@@ -350,7 +351,7 @@ header('Content-Type: text/html; charset=utf-8');
                                 </select>
                             </form>
                         </td>
-                        <td><?= htmlspecialchars($priceMoney->formatKop(), ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= htmlspecialchars($priceMoney->formatUah(), ENT_QUOTES, 'UTF-8') ?></td>
                         <td class="<?= $stock === 0 ? 'badge-zero' : '' ?>"><?= $stock ?></td>
                         <td>
                             <form method="POST" action="<?= htmlspecialchars($redirectUrl('catalog'), ENT_QUOTES, 'UTF-8') ?>" class="form-row" style="gap:6px;">
@@ -399,7 +400,7 @@ header('Content-Type: text/html; charset=utf-8');
                         <td>#<?= $orderId ?></td>
                         <td><?= htmlspecialchars((string) $order['items_summary'], ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= (int) $order['total_qty'] ?></td>
-                        <td><strong><?= htmlspecialchars($totalMoney->formatKop(), ENT_QUOTES, 'UTF-8') ?></strong></td>
+                        <td><strong><?= htmlspecialchars($totalMoney->formatUah(), ENT_QUOTES, 'UTF-8') ?></strong></td>
                         <td>
                             <div style="margin-bottom:6px;">
                                 <strong><?= htmlspecialchars($currentStatus->label(), ENT_QUOTES, 'UTF-8') ?></strong>

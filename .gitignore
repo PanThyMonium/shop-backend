@@ -8,7 +8,11 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 
-# Локальні конфіги / секрети (якщо виноситимеш окремо)
+# Локальні конфіги / секрети / доступи
 .env
 .env.*
 !.env.example
+accesses.txt
+
+# Локальний роутер для php -S
+router.php

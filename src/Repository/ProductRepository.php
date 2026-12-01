@@ -23,6 +23,19 @@ final class ProductRepository
     }
 
     /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function findByCategoryId(int $categoryId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT id, category_id, title, price_cents, stock FROM products WHERE category_id = :category_id ORDER BY id ASC'
+        );
+        $stmt->execute(['category_id' => $categoryId]);
+
+        return $stmt->fetchAll();
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public function findById(int $id): ?array

@@ -27,12 +27,11 @@ $pageTitle = $pageTitle ?? 'Магазин';
     <div class="container header-inner">
         <a class="brand" href="/">Shop</a>
         <nav class="nav">
-            <a href="/index.php">Головна</a>
-            <a href="/about.php">Про нас</a>
-            <a href="/contacts.php">Контакти</a>
-            <a href="/cart.php">Кошик</a>
-            <a href="/admin.php">Адмінка</a>
-            <a class="cart-link" href="/cart.php">Кошик (<?= $cartCount ?>)</a>
+            <a href="/">Головна</a>
+            <a href="/about">Про нас</a>
+            <a href="/contacts">Контакти</a>
+            <a href="/admin">Адмінка</a>
+            <a class="cart-link" href="/cart">Кошик (<?= $cartCount ?>)</a>
         </nav>
     </div>
 </header>

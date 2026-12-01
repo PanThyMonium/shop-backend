@@ -128,9 +128,9 @@ require_once __DIR__ . '/../templates/header.php';
                 <?php foreach ($cartRows as $row): ?>
                     <tr>
                         <td><?= htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8') ?></td>
-                        <td><?= htmlspecialchars($row['unit_price_money']->formatKop(), ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= htmlspecialchars($row['unit_price_money']->formatUah(), ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= $row['qty'] ?> шт.</td>
-                        <td><?= htmlspecialchars($row['line_total_money']->formatKop(), ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= htmlspecialchars($row['line_total_money']->formatUah(), ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
                             <form method="post" action="/cart.php" style="display:inline;">
                                 <input type="hidden" name="action" value="remove">
@@ -143,7 +143,7 @@ require_once __DIR__ . '/../templates/header.php';
             </tbody>
         </table>
 
-        <p><strong>Разом: <?= htmlspecialchars($cartTotalMoney->formatKop(), ENT_QUOTES, 'UTF-8') ?></strong></p>
+        <p><strong>Разом: <?= htmlspecialchars($cartTotalMoney->formatUah(), ENT_QUOTES, 'UTF-8') ?></strong></p>
 
         <div style="display:flex; gap:12px; align-items:center;">
             <form method="post" action="/cart.php">

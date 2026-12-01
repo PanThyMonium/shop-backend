@@ -18,7 +18,10 @@ final class SiteBlockRepository
     public function findByKey(string $blockKey): ?array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT block_key, title, body, meta_json FROM site_blocks WHERE block_key = :block_key LIMIT 1'
+            'SELECT block_key, title, subtitle, body, mission
+             FROM site_blocks
+             WHERE block_key = :block_key
+             LIMIT 1'
         );
         $stmt->execute(['block_key' => $blockKey]);
         $row = $stmt->fetch();
@@ -27,68 +30,34 @@ final class SiteBlockRepository
             return null;
         }
 
-        $row['meta'] = $this->decodeMeta(isset($row['meta_json']) ? (string) $row['meta_json'] : null);
+        $row['subtitle'] = (string) ($row['subtitle'] ?? '');
+        $row['mission'] = (string) ($row['mission'] ?? '');
 
         return $row;
     }
 
-    /**
-     * @param array<string, mixed> $meta
-     */
-    public function upsert(string $blockKey, string $title, string $body, array $meta = []): void
-    {
-        $cleanMeta = [];
-        foreach ($meta as $key => $value) {
-            if (!is_string($key)) {
-                continue;
-            }
-            $trimmed = trim((string) $value);
-            if ($trimmed !== '') {
-                $cleanMeta[$key] = $trimmed;
-            }
-        }
-
-        $metaJson = $cleanMeta === []
-            ? null
-            : json_encode($cleanMeta, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-
+    public function upsert(
+        string $blockKey,
+        string $title,
+        string $body,
+        string $subtitle = '',
+        string $mission = ''
+    ): void {
         $stmt = $this->pdo->prepare(
-            'INSERT INTO site_blocks (block_key, title, body, meta_json)
-             VALUES (:block_key, :title, :body, :meta_json)
+            'INSERT INTO site_blocks (block_key, title, subtitle, body, mission)
+             VALUES (:block_key, :title, :subtitle, :body, :mission)
              ON DUPLICATE KEY UPDATE
                  title = VALUES(title),
+                 subtitle = VALUES(subtitle),
                  body = VALUES(body),
-                 meta_json = VALUES(meta_json)'
+                 mission = VALUES(mission)'
         );
         $stmt->execute([
             'block_key' => $blockKey,
             'title' => $title,
+            'subtitle' => $subtitle,
             'body' => $body,
-            'meta_json' => $metaJson,
+            'mission' => $mission,
         ]);
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function decodeMeta(?string $rawJson): array
-    {
-        if ($rawJson === null || trim($rawJson) === '') {
-            return [];
-        }
-
-        $decoded = json_decode($rawJson, true);
-        if (!is_array($decoded)) {
-            return [];
-        }
-
-        $result = [];
-        foreach ($decoded as $key => $value) {
-            if (is_string($key) && is_scalar($value)) {
-                $result[$key] = (string) $value;
-            }
-        }
-
-        return $result;
     }
 }
